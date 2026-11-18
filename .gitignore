@@ -1,0 +1,29 @@
+# Dependencies & build output
+node_modules/
+dist/
+build/
+.next/
+out/
+coverage/
+.nyc_output/
+*.tsbuildinfo
+next-env.d.ts
+
+# Secrets — never commit real environment files
+.env
+.env.*
+!.env.example
+
+# Logs & scratch
+logs/
+*.log
+npm-debug.log*
+.cache/
+.temp/
+.tmp/
+.claude
+# OS / editor
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json

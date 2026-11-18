@@ -1,0 +1,102 @@
+name: landfall
+
+# Local development services. The API itself runs on the host (`npm run dev`).
+#   docker compose up -d        start MySQL (localhost:3307) + mail catcher
+#   DB_HOST=127.0.0.1 DB_PORT=3307 DB_NAME=landfall_dev DB_USERNAME=app DB_PASSWORD=app
+#   docker compose down -v      stop and wipe all data
+#   docker compose --profile app up --build   run the WHOLE stack (API + web) in containers
+#
+# The `app` profile uses local-only placeholder secrets. Override any of them by
+# exporting the variable (or putting it in a root .env file) before `up`.
+services:
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      # Throwaway, local-only credentials. Deliberately NOT read from the app's
+      # .env: Compose auto-loads that file and it holds real secrets.
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: landfall_dev
+      MYSQL_USER: app
+      MYSQL_PASSWORD: app
+    # 3307 on the host so it never collides with a locally installed MySQL.
+    ports:
+      - '3307:3306'
+    volumes:
+      - db_data:/var/lib/mysql
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    healthcheck:
+      test: ['CMD', 'mysqladmin', 'ping', '-h', 'localhost', '-uroot', '-proot']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # Catches every outgoing email (verification, password reset) — nothing leaves your machine.
+  mailpit:
+    image: axllent/mailpit:latest
+    restart: unless-stopped
+    ports:
+      - '1025:1025' # SMTP
+      - '8025:8025' # web inbox: http://localhost:8025
+
+  # ── Full stack (opt-in) ─────────────────────────────────────────────
+  migrate:
+    profiles: [app]
+    build: ./api
+    command: ['npm', 'run', 'migration:run:prod']
+    environment: &api-env
+      NODE_ENV: development # production mode additionally requires real Firebase credentials
+      DB_SYNC: 'false'
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_NAME: landfall_dev
+      DB_USERNAME: app
+      DB_PASSWORD: app
+      JWT_SECRET: ${JWT_SECRET:-local-only-access-secret-change-me-0123456789}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-local-only-refresh-secret-change-me-9876543210}
+      SMTP_HOST: mailpit
+      SMTP_PORT: 1025
+      EMAIL_FROM: noreply@example.com
+      APP_NAME: ${APP_NAME:-Landfall}
+      FRONTEND_URL: http://localhost:3000
+      TRUST_PROXY: 'true'
+      CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_CLOUD_NAME:-placeholder}
+      CLOUDINARY_API_KEY: ${CLOUDINARY_API_KEY:-placeholder}
+      CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET:-placeholder}
+      PAYSTACK_SECRET_KEY: ${PAYSTACK_SECRET_KEY:-sk_test_placeholder}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-sk_test_placeholder}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-whsec_placeholder}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    profiles: [app]
+    build: ./api
+    restart: unless-stopped
+    environment: *api-env
+    ports:
+      - '8002:8002'
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  web:
+    profiles: [app]
+    build:
+      context: ./web
+      args:
+        NEXT_PUBLIC_SITE_URL: http://localhost:3000
+        NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: ${NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY:-}
+    restart: unless-stopped
+    environment:
+      API_URL: http://api:8002/api/v1
+    ports:
+      - '3000:3000'
+    depends_on:
+      - api
+
+volumes:
+  db_data:
