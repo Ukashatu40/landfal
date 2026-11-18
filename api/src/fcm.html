@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Landfall — Get FCM Token</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      max-width: 600px;
+      margin: 60px auto;
+      padding: 20px;
+      background: #f5f5f5;
+    }
+    h2 { color: #1a1a2e; }
+    button {
+      background: #4f46e5;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      margin-top: 16px;
+      width: 100%;
+    }
+    button:hover { background: #3730a3; }
+    #token-box {
+      margin-top: 24px;
+      background: white;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 16px;
+      word-break: break-all;
+      display: none;
+    }
+    #token-box h4 { margin: 0 0 8px; color: #16a34a; }
+    #token-text {
+      font-size: 12px;
+      color: #333;
+      background: #f9f9f9;
+      padding: 10px;
+      border-radius: 6px;
+      border: 1px solid #eee;
+    }
+    #copy-btn { margin-top: 8px; background: #16a34a; }
+    #copy-btn:hover { background: #15803d; }
+    #status {
+      margin-top: 16px;
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-size: 14px;
+      display: none;
+    }
+    .error   { background: #fee2e2; color: #dc2626; display: block !important; }
+    .info    { background: #dbeafe; color: #1d4ed8; display: block !important; }
+    .success { background: #dcfce7; color: #16a34a; display: block !important; }
+  </style>
+</head>
+<body>
+  <h2>🔔 Landfall FCM Token Generator</h2>
+  <p>Click the button below to get your FCM device token.</p>
+  <p><strong>Note:</strong> Must be opened in <strong>Chrome</strong>. Allow notifications when prompted.</p>
+
+  <button id="getTokenBtn">Get FCM Token</button>
+
+  <div id="status"></div>
+
+  <div id="token-box">
+    <h4>✅ Your FCM Token</h4>
+    <div id="token-text"></div>
+    <button id="copy-btn">Copy Token</button>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-messaging-compat.js"></script>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: '',
+      authDomain: '',
+      projectId: '',
+      storageBucket: '',
+      messagingSenderId: '',
+      appId: '',
+    };
+
+    const VAPID_KEY = '';
+
+    firebase.initializeApp(firebaseConfig);
+    const messaging = firebase.messaging();
+
+    function setStatus(message, type) {
+      const el = document.getElementById('status');
+      el.textContent = message;
+      el.className = type;
+    }
+
+    document.getElementById('getTokenBtn').addEventListener('click', async () => {
+      setStatus('Requesting notification permission...', 'info');
+
+      try {
+        const permission = await Notification.requestPermission();
+
+        if (permission !== 'granted') {
+          setStatus(
+            '❌ Permission denied. Click the lock icon in your browser address bar and allow notifications.',
+            'error'
+          );
+          return;
+        }
+
+        setStatus('Generating FCM token...', 'info');
+
+        const token = await messaging.getToken({ vapidKey: VAPID_KEY });
+
+        if (token) {
+          document.getElementById('token-text').textContent = token;
+          document.getElementById('token-box').style.display = 'block';
+          setStatus('✅ Token generated! Copy it and register it in Postman.', 'success');
+          console.log('FCM Token:', token);
+        } else {
+          setStatus(
+            '❌ No token returned. Make sure you are on localhost or HTTPS.',
+            'error'
+          );
+        }
+      } catch (error) {
+        setStatus('❌ Error: ' + error.message, 'error');
+        console.error('FCM Error:', error);
+      }
+    });
+
+    document.getElementById('copy-btn').addEventListener('click', () => {
+      const token = document.getElementById('token-text').textContent;
+      navigator.clipboard.writeText(token)
+        .then(() => setStatus('✅ Token copied to clipboard!', 'success'))
+        .catch(() => {
+          const range = document.createRange();
+          range.selectNode(document.getElementById('token-text'));
+          window.getSelection().removeAllRanges();
+          window.getSelection().addRange(range);
+          document.execCommand('copy');
+          setStatus('✅ Token copied!', 'success');
+        });
+    });
+  </script>
+</body>
+</html>

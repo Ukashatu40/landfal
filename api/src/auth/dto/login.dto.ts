@@ -1,0 +1,25 @@
+import { normalizeEmail } from 'src/common/transformers/normalize.transformer';
+import { Transform } from 'class-transformer';
+import { ApiProperty } from '@nestjs/swagger';
+import { IsEmail, IsNotEmpty, IsString } from 'class-validator';
+
+export class LoginDto {
+  @ApiProperty({
+    description: 'User email address',
+    example: 'john.doe@example.com',
+    required: true,
+  })
+  @Transform(normalizeEmail)
+  @IsEmail({}, { message: 'Please provide a valid email address' })
+  @IsNotEmpty({ message: 'Email is required' })
+  email: string;
+
+  @ApiProperty({
+    description: 'User password',
+    example: 'Password123!',
+    required: true,
+  })
+  @IsString()
+  @IsNotEmpty({ message: 'Password is required' })
+  password: string;
+}
