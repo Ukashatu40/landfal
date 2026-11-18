@@ -1,0 +1,100 @@
+@import 'tailwindcss';
+
+/* Landfall design tokens — the nautical-chart palette.
+   Magenta is the single "live" marker on any screen, as on an Admiralty chart. */
+@theme {
+  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
+
+  --color-abyss: #0b2a3a;
+  --color-abyss-2: #123a4e;
+  --color-shoal: #2a7f8e;
+  --color-shoal-dark: #1e6270;
+  --color-water: #e4eef1;
+  --color-water-2: #d3e3e8;
+  --color-mist: #f5f9fa;
+  --color-buff: #e9ddbf;
+  --color-magenta: #c8226b;
+  --color-magenta-dark: #a81b58;
+  --color-muted: #4f6b77;
+  --color-line: #cbdce1;
+  --color-ok: #1f7a4d;
+  --color-warn: #8f5a07;
+  --color-bad: #b3261e;
+
+  --radius-field: 0.5rem;
+  --radius-panel: 0.875rem;
+
+  --animate-route: route-draw 2.4s cubic-bezier(0.65, 0, 0.35, 1) 0.3s forwards;
+  --animate-pin: pin-in 0.5s ease-out 2.4s both;
+}
+
+@keyframes route-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes pin-in {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--color-mist);
+    color: var(--color-abyss);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-shoal);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  ::selection {
+    background: var(--color-water-2);
+  }
+  /* Numbers in tables and totals should line up. */
+  table,
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .route-line {
+    stroke-dashoffset: 0 !important;
+  }
+}
