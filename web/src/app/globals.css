@@ -19,6 +19,7 @@
   --color-muted: #4f6b77;
   --color-line: #cbdce1;
   --color-ok: #1f7a4d;
+  --color-ok-dark: #17603d; /* text on ok tints (AA at 12px) */
   --color-warn: #8f5a07;
   --color-bad: #b3261e;
 

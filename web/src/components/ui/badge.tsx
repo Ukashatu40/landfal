@@ -6,7 +6,7 @@ type Tone = 'neutral' | 'info' | 'ok' | 'warn' | 'bad' | 'live';
 const tones: Record<Tone, string> = {
   neutral: 'bg-water text-abyss',
   info: 'bg-shoal/12 text-shoal-dark',
-  ok: 'bg-ok/12 text-ok',
+  ok: 'bg-ok/12 text-ok-dark',
   warn: 'bg-warn/12 text-warn',
   bad: 'bg-bad/12 text-bad',
   live: 'bg-magenta/10 text-magenta-dark',
