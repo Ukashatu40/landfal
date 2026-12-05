@@ -9,6 +9,11 @@ export const getEmailConfig = (configService: ConfigService): MailerOptions => {
       host: configService.get<string>('SMTP_HOST'), // sandbox.smtp.mailtrap.io
       port: configService.get<number>('SMTP_PORT', 2525),
       secure: configService.get<boolean>('SMTP_SECURE', false),
+      // Sends are awaited inside requests (sign-up, resend): never let a stalled
+      // mail server hold one for nodemailer's 2-minute default.
+      connectionTimeout: 10_000,
+      greetingTimeout: 10_000,
+      socketTimeout: 20_000,
       auth: {
         user: configService.get<string>('SMTP_USER'),
         pass: configService.get<string>('SMTP_PASSWORD'),
