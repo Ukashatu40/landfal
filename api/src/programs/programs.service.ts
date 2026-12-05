@@ -81,6 +81,40 @@ export class ProgramsService {
    * Browse/search programs. With `publicOnly` only active programs of active
    * schools are returned; admins see everything and may filter by `isActive`.
    */
+  /** Countries with at least one open program, busiest first (public homepage chart). */
+  async findDestinations(): Promise<
+    { id: number; name: string; code: string; programCount: number }[]
+  > {
+    const rows = await this.programRepository
+      .createQueryBuilder('program')
+      .innerJoin('program.school', 'school')
+      .innerJoin('school.country', 'country')
+      .where('school.deletedAt IS NULL')
+      .andWhere('program.isActive = true')
+      .andWhere('school.isActive = true')
+      .select('country.id', 'id')
+      .addSelect('country.name', 'name')
+      .addSelect('country.code', 'code')
+      .addSelect('COUNT(program.id)', 'programCount')
+      .groupBy('country.id')
+      .addGroupBy('country.name')
+      .addGroupBy('country.code')
+      .orderBy('programCount', 'DESC')
+      .addOrderBy('country.name', 'ASC')
+      .getRawMany<{
+        id: string;
+        name: string;
+        code: string;
+        programCount: string;
+      }>();
+    return rows.map((r) => ({
+      id: Number(r.id),
+      name: r.name,
+      code: r.code,
+      programCount: Number(r.programCount),
+    }));
+  }
+
   async findAll(query: FilterProgramDto, publicOnly = false) {
     const {
       search,

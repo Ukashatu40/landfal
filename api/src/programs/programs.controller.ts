@@ -114,6 +114,15 @@ export class ProgramsController {
   }
 
   @Public()
+  @Get('destinations')
+  @ApiOperation({
+    summary: 'Countries with open programs and how many each has (public)',
+  })
+  findDestinations() {
+    return this.programsService.findDestinations();
+  }
+
+  @Public()
   @Get(':id')
   @ApiOperation({ summary: 'Get an active program by ID (public)' })
   findOnePublic(@Param('id', ParseIntPipe) id: number) {
