@@ -50,6 +50,8 @@ is always a `SUPER_ADMIN`. After that, only a super admin can create staff (peop
 
 ## Deploying
 
+For a $0 setup (Vercel + Render + TiDB Cloud + Brevo), follow [`docs/deploy-free.md`](docs/deploy-free.md).
+
 Both apps have production Dockerfiles (non-root, health-checked). Run `npm run migration:run:prod`
 (or the `migrate` service) before starting a new API version. Production mode requires real
 Firebase credentials, and `synchronize` is always off. Terminate TLS in front of the web app (auth
