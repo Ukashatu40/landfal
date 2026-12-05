@@ -13,7 +13,9 @@ Free tiers change: confirm the limits when you sign up.
 
 ## 1. Database: TiDB Cloud Starter
 
-1. Create a Starter instance in the region closest to Render's (e.g. AWS Frankfurt or Oregon).
+1. Create a Starter instance in **AWS Frankfurt (eu-central-1)**. `render.yaml` and `web/vercel.json`
+   pin the API and the web functions to Frankfurt too: every page makes several database round
+   trips, and across the Atlantic each one costs ~150 ms. If you pick another region, change all three.
 2. Create a database named `landfall`.
 3. From **Connect**, copy the host, port (4000) and user (it has a prefix, like `abc123.root`), and set a password.
 

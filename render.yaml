@@ -3,9 +3,12 @@
 # Values marked `sync: false` are entered in the Render dashboard, never committed.
 services:
   - type: web
-    name: landfall-api
+    name: landfall-api-eu
     runtime: docker
     plan: free
+    # Same region as the TiDB cluster (AWS eu-central-1): one DB round trip
+    # costs a few ms instead of ~150 ms across the Atlantic.
+    region: frankfurt
     rootDir: api
     dockerfilePath: ./Dockerfile
     healthCheckPath: /api/v1/health
