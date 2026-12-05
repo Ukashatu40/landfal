@@ -4,6 +4,15 @@ import { MainSeeder } from './seeders/main.seeder';
 import * as dotenv from 'dotenv';
 
 dotenv.config();
+
+// The CLI (migrations, seeds) skips the app's env validation; without this a
+// missing DB_HOST silently becomes localhost and fails as ECONNREFUSED.
+const missing = ['DB_HOST', 'DB_USERNAME', 'DB_NAME'].filter(
+  (key) => !process.env[key],
+);
+if (missing.length) {
+  throw new Error(`Database settings missing: ${missing.join(', ')}`);
+}
 const options: DataSourceOptions & SeederOptions = {
   type: 'mysql',
   host: process.env.DB_HOST,
