@@ -34,7 +34,7 @@ export class EmailService {
     context: Record<string, unknown>,
   ): Promise<void> {
     try {
-      await this.mailerService.sendMail({
+      const info: unknown = await this.mailerService.sendMail({
         to,
         subject: `${subject} - ${this.appName}`,
         template,
@@ -46,10 +46,20 @@ export class EmailService {
           ...context,
         },
       });
-      this.logger.log(`"${template}" email sent to ${to}`);
+      // The relay's reply (e.g. "250 2.0.0 OK: queued as <id>") is what to
+      // search for in the provider's logs when a "sent" email never arrives.
+      const { response, envelope } = (info ?? {}) as {
+        response?: string;
+        envelope?: { from?: string };
+      };
+      this.logger.log(
+        `"${template}" email sent to ${to} from ${envelope?.from ?? '?'}: ${response ?? 'no reply'}`,
+      );
     } catch (error: unknown) {
       const message =
-        error instanceof Error ? (error.stack ?? error.message) : String(error);
+        error instanceof Error
+          ? (error.stack ?? error.message)
+          : JSON.stringify(error);
       this.logger.error(`Failed to send "${template}" email to ${to}`, message);
     }
   }
