@@ -75,6 +75,7 @@ const integrationKey = () =>
         FIREBASE_CLIENT_EMAIL: Joi.string().allow('').optional(),
         FIREBASE_PRIVATE_KEY: Joi.string().allow('').optional(),
 
+        DB_SSL: Joi.string().valid('true', 'false').optional(),
         FRONTEND_URL: Joi.string().allow('').optional(),
         TRUST_PROXY: Joi.boolean().default(false),
         RATE_LIMIT_WINDOW_MS: Joi.number().default(60000),
@@ -106,6 +107,11 @@ const integrationKey = () =>
           synchronize,
           migrations: ['dist/database/migrations/*.js'],
           migrationsRun: false,
+          // Managed MySQL hosts (TiDB Cloud, PlanetScale, ...) require TLS.
+          ssl:
+            config.get<string>('DB_SSL') === 'true'
+              ? { minVersion: 'TLSv1.2', rejectUnauthorized: true }
+              : undefined,
         };
       },
     }),

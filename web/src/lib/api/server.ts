@@ -22,7 +22,9 @@ export async function publicGet<T>(
     if (v !== undefined && v !== null && v !== '') url.searchParams.set(k, String(v));
   }
   try {
-    const res = await fetch(url, { next: { revalidate } });
+    // A sleeping free-tier API can take a minute to wake: render without its data
+    // rather than hang the page.
+    const res = await fetch(url, { next: { revalidate }, signal: AbortSignal.timeout(10_000) });
     if (!res.ok) return null;
     const body = await res.json();
     return { data: body.data as T, meta: body.meta as Meta | undefined };

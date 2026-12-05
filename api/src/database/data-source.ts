@@ -13,6 +13,10 @@ const options: DataSourceOptions & SeederOptions = {
   database: process.env.DB_NAME,
   entities: [__dirname + '/../**/*.entity{.ts,.js}'],
   migrations: [__dirname + '/migrations/*{.ts,.js}'],
+  ssl:
+    process.env.DB_SSL === 'true'
+      ? { minVersion: 'TLSv1.2', rejectUnauthorized: true }
+      : undefined,
 
   // The CLI must never sync the schema: `migration:run` / `migration:generate`
   // rely on the real schema state, and syncing would silently rewrite it.

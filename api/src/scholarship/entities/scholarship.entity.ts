@@ -22,7 +22,6 @@ import { Program } from '../../programs/entities/program.entity';
 import { School } from '../../schools/entities/school.entity';
 
 @Entity('scholarships')
-@Index('ft_scholarship_search', ['title', 'description'], { fulltext: true })
 export class Scholarship extends SoftDeletableEntity {
   @Column({ type: 'varchar', length: 255, nullable: false })
   title: string;

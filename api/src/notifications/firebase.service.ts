@@ -34,13 +34,8 @@ export class FirebaseService implements OnModuleInit {
     const rawKey = this.configService.get<string>('FIREBASE_PRIVATE_KEY');
 
     if (!projectId || !clientEmail || !rawKey) {
-      // Production must not silently run without push; elsewhere degrade so
-      // developers can run the API without Firebase credentials.
-      if (this.configService.get<string>('NODE_ENV') === 'production') {
-        throw new Error(
-          'FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL and FIREBASE_PRIVATE_KEY are required in production.',
-        );
-      }
+      // Push is optional everywhere: the web app has no push client, and
+      // in-app notifications work without it.
       this.logger.warn(
         'Firebase credentials missing — push notifications are disabled.',
       );

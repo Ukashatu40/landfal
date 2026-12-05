@@ -180,9 +180,12 @@ export class ScholarshipRepository {
     } = filters;
 
     if (search) {
+      // Plain LIKE: portable (TiDB, MySQL) and safe for any input, unlike
+      // boolean-mode MATCH, which throws on characters such as + - ( ) " @.
+      const term = `%${search.trim().replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
       qb.andWhere(
-        '(MATCH(scholarship.title, scholarship.description) AGAINST (:search IN BOOLEAN MODE))',
-        { search: `${search}*` },
+        '(scholarship.title LIKE :term OR scholarship.description LIKE :term)',
+        { term },
       );
     }
 
