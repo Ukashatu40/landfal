@@ -123,7 +123,7 @@ export default function ProfilePage() {
             e.target.value = '';
           }}
         />
-        <Button variant="secondary" size="sm" className="ml-auto" loading={upload.isPending} disabled={!p} onClick={() => fileRef.current?.click()}>
+        <Button variant="secondary" size="sm" className="ml-auto" loading={upload.isPending} onClick={() => fileRef.current?.click()}>
           <Camera className="size-4" /> Change photo
         </Button>
       </Panel>

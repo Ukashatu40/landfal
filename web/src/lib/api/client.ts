@@ -36,7 +36,9 @@ async function parse(res: Response): Promise<ApiResult<unknown>> {
     }
     throw new ApiError(res.status, message, details);
   }
-  return { data: body?.data ?? body, meta: body?.meta, message: typeof body?.message === 'string' ? body.message : undefined };
+  // Unwrap the envelope, keeping a deliberate `data: null` ("none yet") as null.
+  const data = body !== null && 'data' in body ? body.data : body;
+  return { data, meta: body?.meta, message: typeof body?.message === 'string' ? body.message : undefined };
 }
 
 type Query = Record<string, string | number | boolean | undefined | null>;
