@@ -44,8 +44,14 @@ export class LoggingInterceptor implements NestInterceptor {
 
     this.logger.log(`Incoming Request: ${method} ${url}`);
 
-    // Raw webhook payloads arrive as Buffers and are never logged.
-    if (body && !Buffer.isBuffer(body) && Object.keys(body).length > 0) {
+    // Bodies carry personal data (addresses, birth dates, bios): log them in
+    // development only. Raw webhook payloads arrive as Buffers and are never logged.
+    if (
+      process.env.NODE_ENV !== 'production' &&
+      body &&
+      !Buffer.isBuffer(body) &&
+      Object.keys(body).length > 0
+    ) {
       this.logger.debug(`Request Body: ${JSON.stringify(redact(body))}`);
     }
 
