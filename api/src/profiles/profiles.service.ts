@@ -65,6 +65,17 @@ export class ProfilesService {
     return this.userProfileRepository.findOne({ where: { userId } });
   }
 
+  /**
+   * The caller's profile, or a new unsaved one. Saving details or a photo is
+   * how a student starts their profile, so neither may fail with 404.
+   */
+  private async findOrStart(userId: number): Promise<UserProfile> {
+    return (
+      (await this.userProfileRepository.findOne({ where: { userId } })) ??
+      this.userProfileRepository.create({ userId })
+    );
+  }
+
   async findByUserId(userId: number): Promise<UserProfile> {
     const profile = await this.userProfileRepository.findOne({
       where: { userId },
@@ -82,13 +93,7 @@ export class ProfilesService {
     userId: number,
     updateProfileDto: UpdateProfileDto,
   ): Promise<UserProfile> {
-    const profile = await this.userProfileRepository.findOne({
-      where: { userId },
-    });
-
-    if (!profile) {
-      throw new NotFoundException('Profile not found');
-    }
+    const profile = await this.findOrStart(userId);
 
     Object.assign(profile, updateProfileDto);
     profile.isComplete = this.calculateCompletionStatus(profile);
@@ -104,13 +109,7 @@ export class ProfilesService {
       throw new BadRequestException('No file uploaded');
     }
 
-    const profile = await this.userProfileRepository.findOne({
-      where: { userId },
-    });
-
-    if (!profile) {
-      throw new NotFoundException('Profile not found');
-    }
+    const profile = await this.findOrStart(userId);
 
     if (profile.profilePicturePublicId) {
       try {
